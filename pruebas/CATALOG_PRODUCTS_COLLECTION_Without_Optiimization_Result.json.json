@@ -1,0 +1,287 @@
+{
+  explainVersion: '1',
+  stages: [
+    {
+      '$cursor': {
+        queryPlanner: {
+          namespace: 'DataBaseOlistKaggle.CATALOG_PRODUCTS_COLLECTION',
+          parsedQuery: {
+            category: {
+              '$eq': 'cama_mesa_banho'
+            }
+          },
+          indexFilterSet: false,
+          queryHash: 'C6F830E5',
+          planCacheShapeHash: 'C6F830E5',
+          planCacheKey: '59275869',
+          optimizationTimeMillis: 0,
+          maxIndexedOrSolutionsReached: false,
+          maxIndexedAndSolutionsReached: false,
+          maxScansToExplodeReached: false,
+          prunedSimilarIndexes: false,
+          winningPlan: {
+            isCached: false,
+            stage: 'PROJECTION_SIMPLE',
+            transformBy: {
+              _id: 1,
+              active_promotions: 1,
+              category: 1,
+              reviews_summary: 1
+            },
+            inputStage: {
+              stage: 'SORT',
+              sortPattern: {
+                'active_promotions.discount': -1
+              },
+              memLimit: 33554432,
+              limitAmount: 20,
+              type: 'simple',
+              inputStage: {
+                stage: 'FETCH',
+                inputStage: {
+                  stage: 'IXSCAN',
+                  keyPattern: {
+                    category: 1,
+                    'reviews_summary.avg_score': -1
+                  },
+                  indexName: 'category_1_reviews_summary.avg_score_-1',
+                  isMultiKey: false,
+                  multiKeyPaths: {
+                    category: [],
+                    'reviews_summary.avg_score': []
+                  },
+                  isUnique: false,
+                  isSparse: false,
+                  isPartial: false,
+                  indexVersion: 2,
+                  direction: 'forward',
+                  indexBounds: {
+                    category: [
+                      '["cama_mesa_banho", "cama_mesa_banho"]'
+                    ],
+                    'reviews_summary.avg_score': [
+                      '[MaxKey, MinKey]'
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          rejectedPlans: []
+        },
+        executionStats: {
+          executionSuccess: true,
+          nReturned: 20,
+          executionTimeMillis: 6,
+          totalKeysExamined: 3029,
+          totalDocsExamined: 3029,
+          executionStages: {
+            isCached: false,
+            stage: 'PROJECTION_SIMPLE',
+            nReturned: 20,
+            executionTimeMillisEstimate: 6,
+            works: 3051,
+            advanced: 20,
+            needTime: 3030,
+            needYield: 0,
+            saveState: 1,
+            restoreState: 1,
+            isEOF: 1,
+            transformBy: {
+              _id: 1,
+              active_promotions: 1,
+              category: 1,
+              reviews_summary: 1
+            },
+            inputStage: {
+              stage: 'SORT',
+              nReturned: 20,
+              executionTimeMillisEstimate: 6,
+              works: 3051,
+              advanced: 20,
+              needTime: 3030,
+              needYield: 0,
+              saveState: 1,
+              restoreState: 1,
+              isEOF: 1,
+              sortPattern: {
+                'active_promotions.discount': -1
+              },
+              memLimit: 33554432,
+              limitAmount: 20,
+              type: 'simple',
+              totalDataSizeSorted: 6940,
+              usedDisk: false,
+              spills: 0,
+              spilledDataStorageSize: 0,
+              inputStage: {
+                stage: 'FETCH',
+                nReturned: 3029,
+                executionTimeMillisEstimate: 6,
+                works: 3030,
+                advanced: 3029,
+                needTime: 0,
+                needYield: 0,
+                saveState: 1,
+                restoreState: 1,
+                isEOF: 1,
+                docsExamined: 3029,
+                alreadyHasObj: 0,
+                inputStage: {
+                  stage: 'IXSCAN',
+                  nReturned: 3029,
+                  executionTimeMillisEstimate: 1,
+                  works: 3030,
+                  advanced: 3029,
+                  needTime: 0,
+                  needYield: 0,
+                  saveState: 1,
+                  restoreState: 1,
+                  isEOF: 1,
+                  keyPattern: {
+                    category: 1,
+                    'reviews_summary.avg_score': -1
+                  },
+                  indexName: 'category_1_reviews_summary.avg_score_-1',
+                  isMultiKey: false,
+                  multiKeyPaths: {
+                    category: [],
+                    'reviews_summary.avg_score': []
+                  },
+                  isUnique: false,
+                  isSparse: false,
+                  isPartial: false,
+                  indexVersion: 2,
+                  direction: 'forward',
+                  indexBounds: {
+                    category: [
+                      '["cama_mesa_banho", "cama_mesa_banho"]'
+                    ],
+                    'reviews_summary.avg_score': [
+                      '[MaxKey, MinKey]'
+                    ]
+                  },
+                  keysExamined: 3029,
+                  seeks: 1,
+                  dupsTested: 0,
+                  dupsDropped: 0
+                }
+              }
+            }
+          }
+        }
+      },
+      nReturned: 20,
+      executionTimeMillisEstimate: 6
+    },
+    {
+      '$addFields': {
+        etiqueta_destacado: {
+          '$cond': [
+            {
+              '$eq': [
+                '$active_promotions.is_promo',
+                {
+                  '$const': true
+                }
+              ]
+            },
+            {
+              '$const': 'OFERTA RECOMENDADA'
+            },
+            {
+              '$const': 'PRODUCTO REGULAR'
+            }
+          ]
+        }
+      },
+      nReturned: 20,
+      executionTimeMillisEstimate: 6
+    },
+    {
+      '$project': {
+        _id: true,
+        category: true,
+        active_promotions: true,
+        reviews_summary: true,
+        etiqueta_destacado: true
+      },
+      nReturned: 20,
+      executionTimeMillisEstimate: 6
+    }
+  ],
+  queryShapeHash: '5035FAD49B68B29B85CB4008F1E9F4AC4D93E7867F000946A5B4B1AC35B1D22D',
+  serverInfo: {
+    host: 'ac-fjuw7no-shard-00-02.yjfzm0i.mongodb.net',
+    port: 27017,
+    version: '8.0.26',
+    gitVersion: 'a2c24805265db119cc39f2f54e067b4294a4ddd2'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 16793600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 33554432,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  command: {
+    aggregate: 'CATALOG_PRODUCTS_COLLECTION',
+    pipeline: [
+      {
+        '$sort': {
+          'active_promotions.discount': -1
+        }
+      },
+      {
+        '$match': {
+          category: 'cama_mesa_banho'
+        }
+      },
+      {
+        '$addFields': {
+          etiqueta_destacado: {
+            '$cond': {
+              if: {
+                '$eq': [
+                  '$active_promotions.is_promo',
+                  true
+                ]
+              },
+              then: 'OFERTA RECOMENDADA',
+              else: 'PRODUCTO REGULAR'
+            }
+          }
+        }
+      },
+      {
+        '$project': {
+          _id: 1,
+          category: 1,
+          active_promotions: 1,
+          reviews_summary: 1,
+          etiqueta_destacado: 1
+        }
+      },
+      {
+        '$limit': 20
+      }
+    ],
+    allowDiskUse: true,
+    cursor: {},
+    '$db': 'DataBaseOlistKaggle'
+  },
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1781360030, i: 43 }),
+    signature: {
+      hash: Binary.createFromBase64('x+Y/f8www/Uhguivv0XyGvBiOjk=', 0),
+      keyId: 7610498713538003000
+    }
+  },
+  operationTime: Timestamp({ t: 1781360030, i: 43 })
+}
